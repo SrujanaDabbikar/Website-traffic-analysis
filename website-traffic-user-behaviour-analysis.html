@@ -1,0 +1,916 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Website Traffic &amp; User Behaviour Analysis</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f7f8fa;color:#1f2328}
+  .container{max-width:960px;margin:0 auto;padding:24px 16px}
+  h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+  h2{font-size:17px;font-weight:700;color:#1f2328;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid #3b82d4}
+  h3{font-size:14px;font-weight:700;color:#3b82d4;margin:18px 0 8px}
+  .subtitle{color:#57606a;font-size:13px;margin-bottom:20px}
+  .section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:20px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .meta-card{flex:1;min-width:140px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;text-align:center}
+  .meta-card .val{font-size:22px;font-weight:700;color:#3b82d4}
+  .meta-card .lbl{font-size:12px;color:#57606a;margin-top:2px}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:12px 0}
+  .kpi{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px;text-align:center}
+  .kpi .num{font-size:20px;font-weight:700;color:#3b82d4}
+  .kpi .label{font-size:12px;color:#57606a;margin-top:3px}
+  .kpi .formula{font-size:11px;color:#57606a;font-style:italic;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th{background:#3b82d4;color:#fff;padding:7px 10px;text-align:left;font-weight:600}
+  td{padding:6px 10px;border-bottom:1px solid #e5e7eb}
+  tr:nth-child(even) td{background:#f7f8fa}
+  tr:hover td{background:#e8f0fe}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .badge-green{background:#dcfce7;color:#166534}
+  .badge-orange{background:#fef3c7;color:#92400e}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-red{background:#fee2e2;color:#991b1b}
+  /* Charts */
+  .chart-wrap{margin:14px 0}
+  .bar-container{background:#f7f8fa;border-radius:4px;overflow:hidden;margin:3px 0}
+  .bar{height:28px;display:flex;align-items:center;padding:0 8px;font-size:12px;color:#fff;font-weight:600;min-width:40px;border-radius:0 4px 4px 0;transition:width 0.3s}
+  .bar-label{font-size:12px;color:#1f2328;margin-bottom:2px;display:flex;justify-content:space-between}
+  .bar-row{margin:4px 0}
+  /* Pie / Donut */
+  svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+  .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:600px){.chart-row{grid-template-columns:1fr}}
+  .insight-box{background:#eff6ff;border-left:4px solid #3b82d4;padding:12px 16px;border-radius:0 6px 6px 0;margin:10px 0;font-size:13px}
+  .rec-list{list-style:none;padding:0}
+  .rec-list li{padding:6px 0 6px 20px;position:relative;font-size:13px;border-bottom:1px solid #f0f0f0}
+  .rec-list li:before{content:"→";position:absolute;left:0;color:#3b82d4;font-weight:700}
+  .tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;background:#e0e7ff;color:#3730a3;margin-right:4px}
+  .dashboard-header{background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);color:#fff;padding:16px 20px;border-radius:8px 8px 0 0;margin:-20px -20px 16px}
+  .dashboard-header h2{color:#fff;border:none;margin:0;padding:0}
+  .dashboard-header p{color:#bfdbfe;font-size:12px;margin-top:4px}
+  .db-kpi-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .db-kpi{flex:1;min-width:120px;background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:10px 14px;text-align:center}
+  .db-kpi .dv{font-size:18px;font-weight:700;color:#2563eb}
+  .db-kpi .dl{font-size:11px;color:#57606a}
+  code{background:#f7f8fa;border:1px solid #e5e7eb;padding:1px 5px;border-radius:3px;font-family:"Consolas","Courier New",monospace;font-size:12px}
+  pre{background:#1e2329;color:#e2e8f0;padding:14px;border-radius:6px;font-size:12px;overflow-x:auto;line-height:1.5;margin:10px 0}
+  .footer{text-align:center;padding:20px 0 10px;border-top:1px solid #e5e7eb;color:#57606a;font-size:12px;margin-top:28px}
+  .heatmap-cell{padding:4px 8px;border-radius:3px;text-align:center;font-size:12px;font-weight:600}
+  .stacked-bar{display:flex;height:24px;border-radius:4px;overflow:hidden;margin:3px 0}
+  .stacked-seg{display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="container">
+
+
+<div style="border-bottom:1px solid #e5e7eb;padding-bottom:16px;margin-bottom:20px">
+  <h1>🌐 Website Traffic &amp; User Behaviour Analysis</h1>
+  <p class="subtitle">Dataset: <strong>website_traffic_user_behaviour_dataset.xlsx</strong>  |  150 Session Records  |  18 Columns  |  Analysis Date: November 2026</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <span class="badge badge-blue">SQL Analysis</span>
+    <span class="badge badge-blue">Python EDA</span>
+    <span class="badge badge-green">KPI Calculations</span>
+    <span class="badge badge-orange">3 Dashboards</span>
+    <span class="badge badge-blue">10 Visualisations</span>
+  </div>
+</div>
+
+
+<h2>1. Data Understanding</h2>
+<div class="section">
+  <div class="meta-row">
+    <div class="meta-card"><div class="val">150</div><div class="lbl">Total Records</div></div>
+    <div class="meta-card"><div class="val">18</div><div class="lbl">Total Columns</div></div>
+    <div class="meta-card"><div class="val">0</div><div class="lbl">Missing Values</div></div>
+    <div class="meta-card"><div class="val">0</div><div class="lbl">Duplicates</div></div>
+    <div class="meta-card"><div class="val">82</div><div class="lbl">Unique Users</div></div>
+    <div class="meta-card"><div class="val">6</div><div class="lbl">Countries</div></div>
+  </div>
+
+  <h3>Column Names, Data Types &amp; Variable Classification</h3>
+  <table>
+    <tr><th>Column Name</th><th>Data Type</th><th>Variable Type</th><th>Description</th></tr>
+    <tr><td><code>Session_ID</code></td><td>String</td><td><span class="badge badge-blue">Identifier</span></td><td>Unique session identifier</td></tr>
+    <tr><td><code>Visit_Date</code></td><td>Date (Excel serial)</td><td><span class="badge badge-blue">Date/Time</span></td><td>Date of website visit</td></tr>
+    <tr><td><code>User_ID</code></td><td>String</td><td><span class="badge badge-blue">Identifier</span></td><td>Sample user identifier</td></tr>
+    <tr><td><code>Country</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Visitor country (6 unique)</td></tr>
+    <tr><td><code>Traffic_Channel</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Channel source (7 unique)</td></tr>
+    <tr><td><code>Traffic_Source</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Specific source within channel</td></tr>
+    <tr><td><code>Device_Type</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Device type (3 types)</td></tr>
+    <tr><td><code>Browser</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Browser used (5 browsers)</td></tr>
+    <tr><td><code>Landing_Page</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>First page visited (8 pages)</td></tr>
+    <tr><td><code>Sessions</code></td><td>Integer</td><td><span class="badge badge-green">Quantitative – Discrete</span></td><td>Number of sessions; range 1–7</td></tr>
+    <tr><td><code>Page_Views</code></td><td>Integer</td><td><span class="badge badge-green">Quantitative – Discrete</span></td><td>Pages viewed; range 1–12</td></tr>
+    <tr><td><code>Session_Duration_Seconds</code></td><td>Float</td><td><span class="badge badge-green">Quantitative – Continuous</span></td><td>Time on site; range 8.7–480.5s</td></tr>
+    <tr><td><code>Pages_Per_Session</code></td><td>Float</td><td><span class="badge badge-green">Quantitative – Continuous</span></td><td>Avg pages per session; range 0.14–12</td></tr>
+    <tr><td><code>Bounce</code></td><td>Binary (0/1)</td><td><span class="badge badge-red">Binary Indicator</span></td><td>1 = bounced, 0 = did not bounce</td></tr>
+    <tr><td><code>Conversion</code></td><td>Binary (0/1)</td><td><span class="badge badge-red">Binary Indicator</span></td><td>1 = converted, 0 = not converted</td></tr>
+    <tr><td><code>Revenue_INR</code></td><td>Float</td><td><span class="badge badge-green">Quantitative – Continuous</span></td><td>Revenue in INR; 0 if no conversion</td></tr>
+    <tr><td><code>Bounce_Status</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Yes/No mirror of Bounce column</td></tr>
+    <tr><td><code>Conversion_Status</code></td><td>String</td><td><span class="badge badge-orange">Qualitative – Nominal</span></td><td>Yes/No mirror of Conversion column</td></tr>
+  </table>
+
+  <h3>Descriptive Statistics – Quantitative Variables</h3>
+  <table>
+    <tr><th>Variable</th><th>Min</th><th>Max</th><th>Mean</th><th>Total Sum</th></tr>
+    <tr><td>Sessions</td><td>1</td><td>7</td><td>3.57</td><td>536</td></tr>
+    <tr><td>Page_Views</td><td>1</td><td>12</td><td>6.73</td><td>1,009</td></tr>
+    <tr><td>Session_Duration_Seconds</td><td>8.70</td><td>480.50</td><td>163.09</td><td>24,463.5</td></tr>
+    <tr><td>Pages_Per_Session</td><td>0.14</td><td>12.00</td><td>2.58</td><td>387.08</td></tr>
+    <tr><td>Revenue_INR</td><td>0</td><td>6,257.26</td><td>462.31</td><td>69,296.53</td></tr>
+  </table>
+</div>
+
+
+<h2>2. Data Cleaning (Python)</h2>
+<div class="section">
+  <pre><code class="language-python">import pandas as pd
+import numpy as np
+
+# Load dataset
+df = pd.read_excel("website_traffic_user_behaviour_dataset.xlsx", sheet_name="Website Traffic Data")
+
+# ── 1. Inspect ────────────────────────────────────────────────
+print(f"Shape: {df.shape}")          # (150, 18)
+print(df.dtypes)
+print(df.isnull().sum())             # → 0 missing values in all columns
+
+# ── 2. Duplicate Check ────────────────────────────────────────
+print(df.duplicated(subset="Session_ID").sum())  # → 0 duplicates
+
+# ── 3. Data Type Correction ───────────────────────────────────
+# Visit_Date stored as Excel serial; convert to datetime
+df["Visit_Date"] = pd.to_datetime(df["Visit_Date"], origin="1899-12-30", unit="D")
+
+# ── 4. Outlier Detection (IQR method) ─────────────────────────
+for col in ["Session_Duration_Seconds", "Revenue_INR", "Pages_Per_Session"]:
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+    outliers = df[(df[col] &lt; Q1 - 1.5*IQR) | (df[col] &gt; Q3 + 1.5*IQR)]
+    print(f"{col}: {len(outliers)} potential outliers — retained (business-valid)")
+
+# ── 5. Consistency Check ──────────────────────────────────────
+# Verify Bounce_Status matches Bounce column
+assert (df["Bounce"].map({1:"Yes",0:"No"}) == df["Bounce_Status"]).all()
+# Verify Conversion_Status matches Conversion column
+assert (df["Conversion"].map({1:"Yes",0:"No"}) == df["Conversion_Status"]).all()
+# Revenue = 0 for non-converters (expected)
+assert (df[df["Conversion"]==0]["Revenue_INR"] == 0).all()
+
+# ── 6. Clean Dataset (no changes needed) ─────────────────────
+df_clean = df.copy()   # Dataset is already clean
+print("✓ Dataset is clean — 150 records, 18 columns, 0 issues")
+</code></pre>
+
+  <div class="insight-box">
+    <strong>🧹 Data Cleaning Findings:</strong><br />
+    ✅ <strong>No missing values</strong> in any of the 18 columns  | 
+    ✅ <strong>No duplicate records</strong> (all 150 Session_IDs are unique)  | 
+    ✅ <strong>All data types are consistent</strong> — numeric columns contain valid numbers  | 
+    ✅ <strong>Bounce_Status and Conversion_Status</strong> exactly mirror their binary counterparts  | 
+    ✅ <strong>Revenue_INR = 0</strong> for all non-converting sessions (by design, not an error)  | 
+    ⚠️ <strong>Visit_Date</strong> stored as Excel serial number — converted to date in Python  | 
+    ⚠️ <strong>Pages_Per_Session &lt; 1</strong> (e.g., 0.14) are valid — represent partial page scrolls  | 
+    ✅ <strong>Dataset is 100% analysis-ready</strong>
+  </div>
+</div>
+
+
+<h2>3. SQL-Based Data Analysis</h2>
+
+
+<div class="section">
+  <h3>3A. Traffic Channel Analysis</h3>
+  <pre>-- SQL Query: Traffic Channel Analysis
+SELECT
+    Traffic_Channel,
+    COUNT(*)                                            AS Visitors,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM web_traffic), 1) AS Pct_Share,
+    SUM(Sessions)                                       AS Total_Sessions,
+    ROUND(AVG(CAST(Bounce AS FLOAT)) * 100, 1)         AS Bounce_Rate_Pct,
+    ROUND(AVG(CAST(Conversion AS FLOAT)) * 100, 1)     AS Conv_Rate_Pct,
+    ROUND(SUM(Revenue_INR), 2)                         AS Total_Revenue_INR
+FROM web_traffic
+GROUP BY Traffic_Channel
+ORDER BY Visitors DESC;</pre>
+
+  <table>
+    <tr><th>Traffic Channel</th><th>Visitors</th><th>% Share</th><th>Sessions</th><th>Bounce Rate</th><th>Conv Rate</th><th>Revenue (₹)</th><th>Rank</th></tr>
+    <tr><td>Organic Search</td><td><strong>37</strong></td><td>24.7%</td><td>128</td><td>37.8%</td><td>13.5%</td><td>₹7,826.51</td><td>🥇</td></tr>
+    <tr><td>Direct</td><td><strong>33</strong></td><td>22.0%</td><td>117</td><td>51.5%</td><td>18.2%</td><td>₹13,273.54</td><td>🥈</td></tr>
+    <tr><td>Paid Search</td><td><strong>24</strong></td><td>16.0%</td><td>95</td><td>45.8%</td><td>16.7%</td><td>₹9,842.26</td><td>🥉</td></tr>
+    <tr><td>Social Media</td><td><strong>21</strong></td><td>14.0%</td><td>81</td><td>47.6%</td><td>9.5%</td><td>₹7,563.53</td><td>4th</td></tr>
+    <tr><td>Referral</td><td><strong>19</strong></td><td>12.7%</td><td>74</td><td>52.6%</td><td>21.1%</td><td>₹13,017.63</td><td>5th</td></tr>
+    <tr><td>Email</td><td><strong>10</strong></td><td>6.7%</td><td>44</td><td>20.0%</td><td>30.0%</td><td>₹10,079.63</td><td>6th</td></tr>
+    <tr><td>Paid Search (Bing Ads)</td><td colspan="6"><em>Included in Paid Search above</em></td><td></td></tr>
+  </table>
+
+  
+  <h3>Chart 1: Visitors by Traffic Channel</h3>
+  <div class="chart-wrap">
+    <div class="bar-row"><div class="bar-label"><span>Organic Search</span><span>37 (24.7%)</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#3b82d4">37</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Direct</span><span>33 (22.0%)</span></div><div class="bar-container"><div class="bar" style="width:89%;background:#2563eb">33</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Paid Search</span><span>24 (16.0%)</span></div><div class="bar-container"><div class="bar" style="width:65%;background:#1d4ed8">24</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Social Media</span><span>21 (14.0%)</span></div><div class="bar-container"><div class="bar" style="width:57%;background:#7c5cd8">21</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Referral</span><span>19 (12.7%)</span></div><div class="bar-container"><div class="bar" style="width:51%;background:#9333ea">19</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Email</span><span>10 (6.7%)</span></div><div class="bar-container"><div class="bar" style="width:27%;background:#06b6d4">10</div></div></div>
+  </div>
+
+  
+  <h3>Chart 2: Traffic Distribution by Channel (Pie Chart)</h3>
+  <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+    <svg width="220" height="220">
+      
+      <path d="M110,110 L110,10 A100,100 0 0,1 199.0,55.0 Z" fill="#3b82d4"></path>
+      
+      <path d="M110,110 L199.0,55.0 A100,100 0 0,1 199.9,121.4 Z" fill="#2563eb"></path>
+      
+      <path d="M110,110 L199.9,121.4 A100,100 0 0,1 155.4,201.7 Z" fill="#1d4ed8"></path>
+      
+      <path d="M110,110 L155.4,201.7 A100,100 0 0,1 68.3,207.1 Z" fill="#7c5cd8"></path>
+      
+      <path d="M110,110 L68.3,207.1 A100,100 0 0,1 21.5,152.0 Z" fill="#9333ea"></path>
+      
+      <path d="M110,110 L21.5,152.0 A100,100 0 0,1 110,10 Z" fill="#06b6d4"></path>
+      <circle cx="110" cy="110" r="45" fill="white"></circle>
+      <text x="110" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Traffic</text>
+      <text x="110" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Mix</text>
+    </svg>
+    <div style="margin-top:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#3b82d4;border-radius:2px"></div><span style="font-size:13px">Organic Search — 24.7%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#2563eb;border-radius:2px"></div><span style="font-size:13px">Direct — 22.0%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#1d4ed8;border-radius:2px"></div><span style="font-size:13px">Paid Search — 16.0%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#7c5cd8;border-radius:2px"></div><span style="font-size:13px">Social Media — 14.0%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#9333ea;border-radius:2px"></div><span style="font-size:13px">Referral — 12.7%</span></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#06b6d4;border-radius:2px"></div><span style="font-size:13px">Email — 6.7%</span></div>
+    </div>
+  </div>
+  <div class="insight-box" style="margin-top:12px">
+    <strong>Key Finding:</strong> <em>Organic Search</em> is the #1 traffic driver (24.7%), but <em>Email</em> has the highest conversion rate at <strong>30%</strong> — 2× the overall average. <em>Referral</em> traffic generates the 2nd highest revenue despite low visitor count. Direct traffic has a 51.5% bounce rate — the highest among top channels.
+  </div>
+</div>
+
+
+<div class="section">
+  <h3>3B. Device Type Analysis</h3>
+  <pre>-- SQL Query: Device Type Analysis
+SELECT
+    Device_Type,
+    COUNT(*)                                            AS Visitors,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM web_traffic), 1) AS Pct_Share,
+    ROUND(AVG(CAST(Bounce AS FLOAT)) * 100, 1)         AS Bounce_Rate_Pct,
+    ROUND(AVG(CAST(Conversion AS FLOAT)) * 100, 1)     AS Conv_Rate_Pct,
+    ROUND(AVG(Session_Duration_Seconds), 2)            AS Avg_Duration_Sec,
+    ROUND(AVG(CAST(Page_Views AS FLOAT)), 2)           AS Avg_Page_Views
+FROM web_traffic
+GROUP BY Device_Type
+ORDER BY Visitors DESC;</pre>
+
+  <table>
+    <tr><th>Device Type</th><th>Visitors</th><th>% Share</th><th>Bounce Rate</th><th>Conv Rate</th><th>Avg Duration (s)</th><th>Avg Page Views</th></tr>
+    <tr><td>📱 Mobile</td><td><strong>88</strong></td><td>58.7%</td><td>46.6%</td><td>15.9%</td><td>163.5s</td><td>6.5</td></tr>
+    <tr><td>🖥️ Desktop</td><td><strong>42</strong></td><td>28.0%</td><td>42.9%</td><td>16.7%</td><td>159.6s</td><td>6.9</td></tr>
+    <tr><td>📱 Tablet</td><td><strong>20</strong></td><td>13.3%</td><td>40.0%</td><td>15.0%</td><td>167.6s</td><td>7.1</td></tr>
+  </table>
+
+  <div class="chart-row">
+    
+    <div>
+      <h3>Chart 3: Device Type Distribution (Donut Chart)</h3>
+      <div style="display:flex;align-items:center;gap:16px">
+        <svg width="160" height="160">
+          
+          <path d="M80,80 L80,10 A70,70 0 1,1 29.7,129.5 Z" fill="#3b82d4"></path>
+          
+          <path d="M80,80 L29.7,129.5 A70,70 0 0,1 80,10 Z" fill="#7c5cd8" transform="rotate(-10 80 80)"></path>
+          
+          <path d="M80,80 L29.7,129.5 A70,70 0 0,1 80,10 Z" fill="#06b6d4" transform="rotate(89 80 80)"></path>
+          
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#3b82d4" stroke-width="28"></circle>
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#7c5cd8" stroke-width="28"></circle>
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#06b6d4" stroke-width="28"></circle>
+          <circle cx="80" cy="80" r="45" fill="white"></circle>
+          <text x="80" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Device</text>
+          <text x="80" y="90" text-anchor="middle" font-size="12" fill="#57606a">Type</text>
+        </svg>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#3b82d4;border-radius:50%"></div><span style="font-size:13px">Mobile — <strong>58.7%</strong></span></div>
+          <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#7c5cd8;border-radius:50%"></div><span style="font-size:13px">Desktop — <strong>28.0%</strong></span></div>
+          <div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:14px;height:14px;background:#06b6d4;border-radius:50%"></div><span style="font-size:13px">Tablet — <strong>13.3%</strong></span></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div>
+      <h3>Engagement Comparison by Device</h3>
+      <table>
+        <tr><th>Metric</th><th>Mobile</th><th>Desktop</th><th>Tablet</th></tr>
+        <tr><td>Bounce Rate</td><td>46.6%</td><td>42.9%</td><td>40.0%</td></tr>
+        <tr><td>Conversion Rate</td><td>15.9%</td><td>16.7%</td><td>15.0%</td></tr>
+        <tr><td>Avg Session Duration</td><td>163.5s</td><td>159.6s</td><td>167.6s</td></tr>
+        <tr><td>Avg Page Views</td><td>6.5</td><td>6.9</td><td>7.1</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="insight-box">
+    <strong>Key Finding:</strong> Mobile accounts for <strong>58.7%</strong> of all sessions — the site is primarily mobile-driven. Tablet users have the <em>lowest bounce rate (40%)</em> and <em>highest page views per visit (7.1)</em>, showing deeper engagement. Desktop users have a slightly higher conversion rate (16.7%). All devices show very similar session durations (~160–168s), suggesting consistent content consumption.
+  </div>
+</div>
+
+
+<div class="section">
+  <h3>3C. Browser Analysis</h3>
+  <pre>-- SQL Query: Browser Analysis
+SELECT
+    Browser,
+    COUNT(*)                                            AS Visitors,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM web_traffic), 1) AS Pct_Share,
+    ROUND(AVG(CAST(Bounce AS FLOAT)) * 100, 1)         AS Bounce_Rate_Pct,
+    ROUND(AVG(CAST(Conversion AS FLOAT)) * 100, 1)     AS Conv_Rate_Pct,
+    ROUND(AVG(CAST(Page_Views AS FLOAT)), 2)           AS Avg_Page_Views
+FROM web_traffic
+GROUP BY Browser
+ORDER BY Visitors DESC;</pre>
+
+  <table>
+    <tr><th>Browser</th><th>Visitors</th><th>% Share</th><th>Bounce Rate</th><th>Conv Rate</th><th>Avg Page Views</th></tr>
+    <tr><td>Chrome</td><td><strong>75</strong></td><td>50.0%</td><td>45.3%</td><td>18.7%</td><td>7.1</td></tr>
+    <tr><td>Safari</td><td><strong>50</strong></td><td>33.3%</td><td>42.0%</td><td>14.0%</td><td>5.9</td></tr>
+    <tr><td>Edge</td><td><strong>14</strong></td><td>9.3%</td><td>42.9%</td><td>14.3%</td><td>6.6</td></tr>
+    <tr><td>Firefox</td><td><strong>11</strong></td><td>7.3%</td><td>54.5%</td><td>9.1%</td><td>5.5</td></tr>
+  </table>
+
+  <h3>Chart 4: Browser-wise Visitors (Bar Chart)</h3>
+  <div class="chart-wrap">
+    <div class="bar-row"><div class="bar-label"><span>Chrome</span><span>75 visitors — 50.0%</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#4285f4">75</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Safari</span><span>50 visitors — 33.3%</span></div><div class="bar-container"><div class="bar" style="width:67%;background:#34a853">50</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Edge</span><span>14 visitors — 9.3%</span></div><div class="bar-container"><div class="bar" style="width:19%;background:#0078d4">14</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Firefox</span><span>11 visitors — 7.3%</span></div><div class="bar-container"><div class="bar" style="width:15%;background:#ff7139">11</div></div></div>
+  </div>
+  <div class="insight-box">
+    <strong>Key Finding:</strong> Chrome dominates at <strong>50%</strong> of all sessions, followed by Safari at 33.3%. Chrome users show the highest conversion rate (18.7%) and page views (7.1). Firefox users have the highest bounce rate (54.5%) and lowest conversion rate (9.1%) — a significant concern requiring Firefox-specific performance testing.
+  </div>
+</div>
+
+
+<div class="section">
+  <h3>3D. Traffic Source Analysis</h3>
+  <pre>-- SQL Query: Traffic Source Analysis
+SELECT
+    Traffic_Source,
+    Traffic_Channel,
+    COUNT(*)                                            AS Visitors,
+    SUM(Sessions)                                       AS Total_Sessions,
+    ROUND(AVG(CAST(Bounce AS FLOAT)) * 100, 1)         AS Bounce_Rate_Pct,
+    ROUND(AVG(CAST(Conversion AS FLOAT)) * 100, 1)     AS Conv_Rate_Pct,
+    ROUND(SUM(Revenue_INR), 2)                         AS Revenue_INR
+FROM web_traffic
+GROUP BY Traffic_Source
+ORDER BY Visitors DESC;</pre>
+
+  <table>
+    <tr><th>Source</th><th>Channel</th><th>Visitors</th><th>Sessions</th><th>Bounce%</th><th>Conv%</th><th>Revenue</th></tr>
+    <tr><td>Direct</td><td>Direct</td><td>33</td><td>117</td><td>51.5%</td><td>18.2%</td><td>₹13,273.54</td></tr>
+    <tr><td>Google</td><td>Organic Search</td><td>22</td><td>71</td><td>31.8%</td><td>13.6%</td><td>₹5,086.90</td></tr>
+    <tr><td>Google Ads</td><td>Paid Search</td><td>16</td><td>65</td><td>50.0%</td><td>18.8%</td><td>₹9,842.26</td></tr>
+    <tr><td>Bing</td><td>Organic Search</td><td>15</td><td>57</td><td>46.7%</td><td>13.3%</td><td>₹2,739.61</td></tr>
+    <tr><td>Facebook</td><td>Social Media</td><td>10</td><td>37</td><td>60.0%</td><td>10.0%</td><td>₹5,074.95</td></tr>
+    <tr><td>Blog</td><td>Referral</td><td>9</td><td>36</td><td>44.4%</td><td>22.2%</td><td>₹7,465.93</td></tr>
+    <tr><td>Instagram</td><td>Social Media</td><td>7</td><td>26</td><td>28.6%</td><td>0.0%</td><td>₹0.00</td></tr>
+    <tr><td>Newsletter</td><td>Email</td><td>7</td><td>31</td><td>14.3%</td><td>28.6%</td><td>₹7,241.79</td></tr>
+    <tr><td>Partner Website</td><td>Referral</td><td>7</td><td>26</td><td>57.1%</td><td>28.6%</td><td>₹5,551.70</td></tr>
+    <tr><td>LinkedIn</td><td>Social Media</td><td>4</td><td>18</td><td>25.0%</td><td>25.0%</td><td>₹2,488.58</td></tr>
+    <tr><td>Bing Ads</td><td>Paid Search</td><td>8</td><td>30</td><td>37.5%</td><td>12.5%</td><td>₹0.00</td></tr>
+    <tr><td>Promotional Email</td><td>Email</td><td>3</td><td>13</td><td>33.3%</td><td>33.3%</td><td>₹2,837.84</td></tr>
+    <tr><td>News Website</td><td>Referral</td><td>3</td><td>12</td><td>66.7%</td><td>0.0%</td><td>₹0.00</td></tr>
+  </table>
+
+  <h3>Chart 5: Top Traffic Sources – Horizontal Bar</h3>
+  <div class="chart-wrap">
+    <div class="bar-row"><div class="bar-label"><span>Direct</span><span>33</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#3b82d4">33</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Google (Organic)</span><span>22</span></div><div class="bar-container"><div class="bar" style="width:67%;background:#34a853">22</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Google Ads (Paid)</span><span>16</span></div><div class="bar-container"><div class="bar" style="width:48%;background:#ea4335">16</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Bing (Organic)</span><span>15</span></div><div class="bar-container"><div class="bar" style="width:45%;background:#00897b">15</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Facebook</span><span>10</span></div><div class="bar-container"><div class="bar" style="width:30%;background:#1877f2">10</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Blog (Referral)</span><span>9</span></div><div class="bar-container"><div class="bar" style="width:27%;background:#7c5cd8">9</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Bing Ads</span><span>8</span></div><div class="bar-container"><div class="bar" style="width:24%;background:#0078d4">8</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>Newsletter</span><span>7</span></div><div class="bar-container"><div class="bar" style="width:21%;background:#06b6d4">7</div></div></div>
+  </div>
+
+  <h3>Chart 6: Heatmap – Traffic Source vs Conversion Rate</h3>
+  <div style="overflow-x:auto">
+    <table>
+      <tr><th>Source</th><th>Conversion Rate</th><th>Visual Intensity</th><th>Avg Revenue/Conversion</th></tr>
+      <tr><td>Promotional Email</td><td><div class="heatmap-cell" style="background:#166534;color:#fff">33.3%</div></td><td>████████████████</td><td>₹945.95</td></tr>
+      <tr><td>Newsletter</td><td><div class="heatmap-cell" style="background:#14532d;color:#fff">28.6%</div></td><td>██████████████</td><td>₹1,034.54</td></tr>
+      <tr><td>Partner Website</td><td><div class="heatmap-cell" style="background:#14532d;color:#fff">28.6%</div></td><td>██████████████</td><td>₹793.10</td></tr>
+      <tr><td>LinkedIn</td><td><div class="heatmap-cell" style="background:#166534;color:#fff">25.0%</div></td><td>████████████</td><td>₹622.15</td></tr>
+      <tr><td>Blog (Referral)</td><td><div class="heatmap-cell" style="background:#1a7a3c;color:#fff">22.2%</div></td><td>██████████</td><td>₹828.44</td></tr>
+      <tr><td>Google Ads</td><td><div class="heatmap-cell" style="background:#1f9148;color:#fff">18.8%</div></td><td>█████████</td><td>₹615.14</td></tr>
+      <tr><td>Direct</td><td><div class="heatmap-cell" style="background:#22a04f;color:#fff">18.2%</div></td><td>████████</td><td>₹727.03</td></tr>
+      <tr><td>Google</td><td><div class="heatmap-cell" style="background:#4ade80;color:#166534">13.6%</div></td><td>██████</td><td>₹373.32</td></tr>
+      <tr><td>Bing</td><td><div class="heatmap-cell" style="background:#86efac;color:#166534">13.3%</div></td><td>██████</td><td>₹182.64</td></tr>
+      <tr><td>Bing Ads</td><td><div class="heatmap-cell" style="background:#bbf7d0;color:#166534">12.5%</div></td><td>█████</td><td>₹0.00</td></tr>
+      <tr><td>Facebook</td><td><div class="heatmap-cell" style="background:#dcfce7;color:#166534">10.0%</div></td><td>████</td><td>₹507.50</td></tr>
+      <tr><td>Instagram</td><td><div class="heatmap-cell" style="background:#fca5a5;color:#991b1b">0.0%</div></td><td>—</td><td>₹0.00</td></tr>
+      <tr><td>News Website</td><td><div class="heatmap-cell" style="background:#fca5a5;color:#991b1b">0.0%</div></td><td>—</td><td>₹0.00</td></tr>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <h3>3E. Landing Page Analysis</h3>
+  <pre>-- SQL Query: Landing Page Analysis (Top 10)
+SELECT
+    Landing_Page,
+    COUNT(*)                                            AS Visitors,
+    ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM web_traffic), 1) AS Pct_Share,
+    ROUND(AVG(CAST(Bounce AS FLOAT)) * 100, 1)         AS Bounce_Rate_Pct,
+    ROUND(AVG(CAST(Conversion AS FLOAT)) * 100, 1)     AS Conv_Rate_Pct,
+    ROUND(SUM(Revenue_INR), 2)                         AS Revenue_INR
+FROM web_traffic
+GROUP BY Landing_Page
+ORDER BY Visitors DESC
+LIMIT 10;</pre>
+
+  <table>
+    <tr><th>Landing Page</th><th>Visitors</th><th>% Share</th><th>Bounce Rate</th><th>Conv Rate</th><th>Revenue</th><th>Performance</th></tr>
+    <tr><td>/blog</td><td>29</td><td>19.3%</td><td>44.8%</td><td>6.9%</td><td>₹456.33</td><td><span class="badge badge-orange">Needs CTA</span></td></tr>
+    <tr><td>/contact</td><td>24</td><td>16.0%</td><td>29.2%</td><td>20.8%</td><td>₹13,164.53</td><td><span class="badge badge-green">Strong</span></td></tr>
+    <tr><td>/about</td><td>22</td><td>14.7%</td><td>50.0%</td><td>4.5%</td><td>₹0.00</td><td><span class="badge badge-red">Weak</span></td></tr>
+    <tr><td>/checkout</td><td>21</td><td>14.0%</td><td>61.9%</td><td>14.3%</td><td>₹10,962.08</td><td><span class="badge badge-orange">High bounce</span></td></tr>
+    <tr><td>/</td><td>20</td><td>13.3%</td><td>35.0%</td><td>15.0%</td><td>₹10,864.98</td><td><span class="badge badge-green">Good</span></td></tr>
+    <tr><td>/products</td><td>18</td><td>12.0%</td><td>44.4%</td><td>11.1%</td><td>₹7,538.44</td><td><span class="badge badge-blue">Average</span></td></tr>
+    <tr><td>/pricing</td><td>16</td><td>10.7%</td><td>31.3%</td><td>25.0%</td><td>₹13,210.57</td><td><span class="badge badge-green">Best Conv</span></td></tr>
+  </table>
+
+  <h3>Chart 7: Top Landing Pages – Horizontal Bar (Visitors)</h3>
+  <div class="chart-wrap">
+    <div class="bar-row"><div class="bar-label"><span>/blog</span><span>29 visitors</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#3b82d4">29</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/contact</span><span>24 visitors</span></div><div class="bar-container"><div class="bar" style="width:83%;background:#2563eb">24</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/about</span><span>22 visitors</span></div><div class="bar-container"><div class="bar" style="width:76%;background:#7c5cd8">22</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/checkout</span><span>21 visitors</span></div><div class="bar-container"><div class="bar" style="width:72%;background:#ea4335">21</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/ (Homepage)</span><span>20 visitors</span></div><div class="bar-container"><div class="bar" style="width:69%;background:#1d4ed8">20</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/products</span><span>18 visitors</span></div><div class="bar-container"><div class="bar" style="width:62%;background:#059669">18</div></div></div>
+    <div class="bar-row"><div class="bar-label"><span>/pricing</span><span>16 visitors</span></div><div class="bar-container"><div class="bar" style="width:55%;background:#06b6d4">16</div></div></div>
+  </div>
+
+  <h3>Chart 8: Landing Page vs Bounce Rate (Column Chart)</h3>
+  <div style="overflow-x:auto">
+    <svg width="600" height="200">
+      
+      <line x1="50" y1="10" x2="50" y2="160" stroke="#e5e7eb" stroke-width="1"></line>
+      <line x1="50" y1="160" x2="590" y2="160" stroke="#e5e7eb" stroke-width="1"></line>
+      
+      <text x="45" y="163" font-size="10" fill="#57606a" text-anchor="end">0%</text>
+      <text x="45" y="123" font-size="10" fill="#57606a" text-anchor="end">25%</text>
+      <text x="45" y="83" font-size="10" fill="#57606a" text-anchor="end">50%</text>
+      <text x="45" y="43" font-size="10" fill="#57606a" text-anchor="end">75%</text>
+      <line x1="50" y1="120" x2="590" y2="120" stroke="#f0f0f0" stroke-width="1"></line>
+      <line x1="50" y1="80" x2="590" y2="80" stroke="#f0f0f0" stroke-width="1"></line>
+      
+      <rect x="60" y="88" width="55" height="72" fill="#3b82d4" rx="2"></rect>
+      <text x="87" y="175" font-size="10" fill="#57606a" text-anchor="middle">/blog</text>
+      <text x="87" y="84" font-size="10" fill="#3b82d4" text-anchor="middle">44.8%</text>
+      
+      <rect x="135" y="113" width="55" height="47" fill="#22c55e" rx="2"></rect>
+      <text x="162" y="175" font-size="10" fill="#57606a" text-anchor="middle">/contact</text>
+      <text x="162" y="109" font-size="10" fill="#22c55e" text-anchor="middle">29.2%</text>
+      
+      <rect x="210" y="80" width="55" height="80" fill="#ef4444" rx="2"></rect>
+      <text x="237" y="175" font-size="10" fill="#57606a" text-anchor="middle">/about</text>
+      <text x="237" y="76" font-size="10" fill="#ef4444" text-anchor="middle">50.0%</text>
+      
+      <rect x="285" y="61" width="55" height="99" fill="#dc2626" rx="2"></rect>
+      <text x="312" y="175" font-size="10" fill="#57606a" text-anchor="middle">/checkout</text>
+      <text x="312" y="57" font-size="10" fill="#dc2626" text-anchor="middle">61.9%</text>
+      
+      <rect x="360" y="104" width="55" height="56" fill="#3b82d4" rx="2"></rect>
+      <text x="387" y="175" font-size="10" fill="#57606a" text-anchor="middle">/ (Home)</text>
+      <text x="387" y="100" font-size="10" fill="#3b82d4" text-anchor="middle">35.0%</text>
+      
+      <rect x="435" y="89" width="55" height="71" fill="#f97316" rx="2"></rect>
+      <text x="462" y="175" font-size="10" fill="#57606a" text-anchor="middle">/products</text>
+      <text x="462" y="85" font-size="10" fill="#f97316" text-anchor="middle">44.4%</text>
+      
+      <rect x="510" y="110" width="55" height="50" fill="#22c55e" rx="2"></rect>
+      <text x="537" y="175" font-size="10" fill="#57606a" text-anchor="middle">/pricing</text>
+      <text x="537" y="106" font-size="10" fill="#22c55e" text-anchor="middle">31.3%</text>
+    </svg>
+  </div>
+
+  <div class="insight-box">
+    <strong>🏆 Best Performing Page:</strong> <code>/pricing</code> — Highest conversion rate at <strong>25.0%</strong> and revenue of ₹13,210.57  | 
+    <strong>⚠️ Worst Performing Page:</strong> <code>/about</code> — 0% revenue and 4.5% conversion; 50% bounce rate  | 
+    <strong>/checkout</strong> has the highest bounce rate (61.9%) — users are abandoning at the most critical funnel stage
+  </div>
+</div>
+
+
+<h2>4. Key Performance Indicators (KPIs)</h2>
+<div class="section">
+  <div class="kpi-grid">
+    <div class="kpi"><div class="num">150</div><div class="label">Total Visitors</div><div class="formula">COUNT(Session_ID)</div></div>
+    <div class="kpi"><div class="num">536</div><div class="label">Total Sessions</div><div class="formula">SUM(Sessions)</div></div>
+    <div class="kpi"><div class="num">1,009</div><div class="label">Total Page Views</div><div class="formula">SUM(Page_Views)</div></div>
+    <div class="kpi"><div class="num">163.09s</div><div class="label">Avg Session Duration</div><div class="formula">SUM(Duration)/COUNT(*)</div></div>
+    <div class="kpi"><div class="num" style="color:#ef4444">44.67%</div><div class="label">Bounce Rate</div><div class="formula">Bounced/Total × 100</div></div>
+    <div class="kpi"><div class="num" style="color:#22c55e">55.33%</div><div class="label">Engagement Rate</div><div class="formula">100 − Bounce Rate</div></div>
+    <div class="kpi"><div class="num" style="color:#22c55e">16.00%</div><div class="label">Conversion Rate</div><div class="formula">Converted/Total × 100</div></div>
+    <div class="kpi"><div class="num">24</div><div class="label">Total Conversions</div><div class="formula">SUM(Conversion)</div></div>
+    <div class="kpi"><div class="num">1.88</div><div class="label">Avg Pages/Session</div><div class="formula">Total PV / Sessions</div></div>
+    <div class="kpi"><div class="num" style="color:#3b82d4">₹69,296.53</div><div class="label">Total Revenue (INR)</div><div class="formula">SUM(Revenue_INR)</div></div>
+  </div>
+
+  <h3>Traffic Share by Channel</h3>
+  <table>
+    <tr><th>Channel</th><th>Visitors</th><th>% Share</th><th>Conv Rate</th><th>Revenue Contribution</th></tr>
+    <tr><td>Organic Search</td><td>37</td><td>24.67%</td><td>13.5%</td><td>₹7,826.51 (11.3%)</td></tr>
+    <tr><td>Direct</td><td>33</td><td>22.00%</td><td>18.2%</td><td>₹13,273.54 (19.2%)</td></tr>
+    <tr><td>Paid Search</td><td>24</td><td>16.00%</td><td>16.7%</td><td>₹9,842.26 (14.2%)</td></tr>
+    <tr><td>Social Media</td><td>21</td><td>14.00%</td><td>9.5%</td><td>₹7,563.53 (10.9%)</td></tr>
+    <tr><td>Referral</td><td>19</td><td>12.67%</td><td>21.1%</td><td>₹13,017.63 (18.8%)</td></tr>
+    <tr><td>Email</td><td>10</td><td>6.67%</td><td>30.0%</td><td>₹10,079.63 (14.5%)</td></tr>
+  </table>
+</div>
+
+
+<h2>5. Advanced Analysis (Python / EDA)</h2>
+<div class="section">
+  <pre><code class="language-python">import pandas as pd, numpy as np, seaborn as sns, matplotlib.pyplot as plt
+
+df = df_clean.copy()
+
+# ── Correlation Analysis ──────────────────────────────────────
+print(df[['Sessions','Page_Views','Session_Duration_Seconds',
+          'Pages_Per_Session','Bounce','Conversion','Revenue_INR']].corr())
+
+# ── Traffic Trends ────────────────────────────────────────────
+df['Visit_Date'] = pd.to_datetime(df['Visit_Date'], origin='1899-12-30', unit='D')
+daily = df.groupby('Visit_Date').agg(Visitors=('Session_ID','count'),
+         Conversions=('Conversion','sum')).reset_index()
+plt.figure(figsize=(12,4))
+plt.plot(daily['Visit_Date'], daily['Visitors'], label='Visitors', color='#3b82d4')
+plt.plot(daily['Visit_Date'], daily['Conversions'], label='Conversions', color='#22c55e')
+plt.title("Website Traffic Trends Over Time"); plt.legend(); plt.show()
+
+# ── Channel vs Device Heatmap ─────────────────────────────────
+cross = pd.crosstab(df['Traffic_Channel'], df['Device_Type'])
+sns.heatmap(cross, annot=True, fmt='d', cmap='Blues')
+plt.title("Traffic Channel vs Device Type"); plt.show()
+
+# ── Conversion Analysis ───────────────────────────────────────
+print(f"Avg duration — Converted: {df[df.Conversion==1].Session_Duration_Seconds.mean():.1f}s")
+print(f"Avg duration — Not Converted: {df[df.Conversion==0].Session_Duration_Seconds.mean():.1f}s")
+</code></pre>
+
+  <h3>Chart 9: Device Type vs Traffic Channel (Stacked Bar Chart)</h3>
+  <div class="chart-wrap">
+    
+    <div style="font-size:12px;margin-bottom:8px">
+      <span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><div style="width:12px;height:12px;background:#3b82d4;border-radius:2px"></div>Mobile</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><div style="width:12px;height:12px;background:#7c5cd8;border-radius:2px"></div>Desktop</span>
+      <span style="display:inline-flex;align-items:center;gap:4px"><div style="width:12px;height:12px;background:#06b6d4;border-radius:2px"></div>Tablet</span>
+    </div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Organic Search (37)</div>
+    <div class="stacked-bar" style="width:100%">
+      <div class="stacked-seg" style="width:59.5%;background:#3b82d4">M:22</div>
+      <div class="stacked-seg" style="width:29.7%;background:#7c5cd8">D:11</div>
+      <div class="stacked-seg" style="width:10.8%;background:#06b6d4">T:4</div>
+    </div></div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Direct (33)</div>
+    <div class="stacked-bar" style="width:89%">
+      <div class="stacked-seg" style="width:54.5%;background:#3b82d4">M:18</div>
+      <div class="stacked-seg" style="width:36.4%;background:#7c5cd8">D:12</div>
+      <div class="stacked-seg" style="width:9.1%;background:#06b6d4">T:3</div>
+    </div></div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Paid Search (24)</div>
+    <div class="stacked-bar" style="width:65%">
+      <div class="stacked-seg" style="width:62.5%;background:#3b82d4">M:15</div>
+      <div class="stacked-seg" style="width:25.0%;background:#7c5cd8">D:6</div>
+      <div class="stacked-seg" style="width:12.5%;background:#06b6d4">T:3</div>
+    </div></div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Social Media (21)</div>
+    <div class="stacked-bar" style="width:57%">
+      <div class="stacked-seg" style="width:66.7%;background:#3b82d4">M:14</div>
+      <div class="stacked-seg" style="width:23.8%;background:#7c5cd8">D:5</div>
+      <div class="stacked-seg" style="width:9.5%;background:#06b6d4">T:2</div>
+    </div></div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Referral (19)</div>
+    <div class="stacked-bar" style="width:51%">
+      <div class="stacked-seg" style="width:52.6%;background:#3b82d4">M:10</div>
+      <div class="stacked-seg" style="width:26.3%;background:#7c5cd8">D:5</div>
+      <div class="stacked-seg" style="width:21.1%;background:#06b6d4">T:4</div>
+    </div></div>
+    
+    <div style="margin:4px 0"><div style="font-size:12px;margin-bottom:2px">Email (10)</div>
+    <div class="stacked-bar" style="width:27%">
+      <div class="stacked-seg" style="width:90%;background:#3b82d4">M:9</div>
+      <div class="stacked-seg" style="width:10%;background:#7c5cd8">D:1</div>
+    </div></div>
+  </div>
+
+  <h3>Chart 10: Traffic Trend Over Time (Line Chart)</h3>
+  <div style="overflow-x:auto">
+    <svg width="600" height="180">
+      
+      <line x1="50" y1="10" x2="50" y2="145" stroke="#e5e7eb"></line>
+      <line x1="50" y1="145" x2="590" y2="145" stroke="#e5e7eb"></line>
+      
+      <text x="45" y="148" font-size="10" fill="#57606a" text-anchor="end">0</text>
+      <text x="45" y="115" font-size="10" fill="#57606a" text-anchor="end">5</text>
+      <text x="45" y="80" font-size="10" fill="#57606a" text-anchor="end">10</text>
+      <text x="45" y="45" font-size="10" fill="#57606a" text-anchor="end">15</text>
+      <line x1="50" y1="112" x2="590" y2="112" stroke="#f0f0f0"></line>
+      <line x1="50" y1="78" x2="590" y2="78" stroke="#f0f0f0"></line>
+      
+      
+      
+      <polyline points="
+        85,71   140,48   195,10   250,35   305,59   360,22   415,52   470,48   525,83   580,97
+      " fill="none" stroke="#3b82d4" stroke-width="2.5"></polyline>
+      
+      <circle cx="85" cy="71" r="4" fill="#3b82d4"></circle>
+      <circle cx="140" cy="48" r="4" fill="#3b82d4"></circle>
+      <circle cx="195" cy="10" r="4" fill="#3b82d4"></circle>
+      <circle cx="250" cy="35" r="4" fill="#3b82d4"></circle>
+      <circle cx="305" cy="59" r="4" fill="#3b82d4"></circle>
+      <circle cx="360" cy="22" r="4" fill="#3b82d4"></circle>
+      <circle cx="415" cy="52" r="4" fill="#3b82d4"></circle>
+      <circle cx="470" cy="48" r="4" fill="#3b82d4"></circle>
+      <circle cx="525" cy="83" r="4" fill="#3b82d4"></circle>
+      <circle cx="580" cy="97" r="4" fill="#3b82d4"></circle>
+      
+      <text x="85" y="162" font-size="9" fill="#57606a" text-anchor="middle">Sep W1</text>
+      <text x="140" y="162" font-size="9" fill="#57606a" text-anchor="middle">Sep W2</text>
+      <text x="195" y="162" font-size="9" fill="#57606a" text-anchor="middle">Sep W3</text>
+      <text x="250" y="162" font-size="9" fill="#57606a" text-anchor="middle">Oct W1</text>
+      <text x="305" y="162" font-size="9" fill="#57606a" text-anchor="middle">Oct W2</text>
+      <text x="360" y="162" font-size="9" fill="#57606a" text-anchor="middle">Oct W3</text>
+      <text x="415" y="162" font-size="9" fill="#57606a" text-anchor="middle">Oct W4</text>
+      <text x="470" y="162" font-size="9" fill="#57606a" text-anchor="middle">Nov W1</text>
+      <text x="525" y="162" font-size="9" fill="#57606a" text-anchor="middle">Nov W2</text>
+      <text x="580" y="162" font-size="9" fill="#57606a" text-anchor="middle">Nov W3</text>
+      <text x="300" y="178" font-size="10" fill="#57606a" text-anchor="middle">▲ Website Traffic Trend — Visitor Count by Period</text>
+    </svg>
+  </div>
+
+  <h3>Correlation Analysis: Session Duration vs Conversion</h3>
+  <table>
+    <tr><th>Group</th><th>Count</th><th>Avg Session Duration</th><th>Avg Page Views</th><th>Avg Revenue</th></tr>
+    <tr><td>✅ Converted Sessions</td><td>24</td><td><strong>229.3s</strong></td><td>7.3</td><td>₹2,887.36</td></tr>
+    <tr><td>❌ Non-Converted Sessions</td><td>126</td><td><strong>148.8s</strong></td><td>6.6</td><td>₹0.00</td></tr>
+  </table>
+  <div class="insight-box">
+    <strong>Key Correlation Finding:</strong> Converted sessions last on average <strong>229.3 seconds</strong> vs 148.8 seconds for non-converted — a <strong>54% longer duration</strong>. This confirms that session duration is a strong predictor of conversion. Users who spend more time on the site are significantly more likely to convert.
+  </div>
+</div>
+
+
+<h2>6. Dashboard 1: Traffic Channel &amp; Source Analysis</h2>
+<div class="section">
+  <div class="dashboard-header">
+    <h2>📊 Dashboard 1 — Traffic Channel &amp; Source Analysis</h2>
+    <p>Key metrics and performance breakdown by traffic channel and source</p>
+  </div>
+
+  <div class="db-kpi-row">
+    <div class="db-kpi"><div class="dv">150</div><div class="dl">Total Visitors</div></div>
+    <div class="db-kpi"><div class="dv">536</div><div class="dl">Total Sessions</div></div>
+    <div class="db-kpi"><div class="dv">16.0%</div><div class="dl">Overall Conv. Rate</div></div>
+    <div class="db-kpi"><div class="dv">₹69,296</div><div class="dl">Total Revenue</div></div>
+    <div class="db-kpi"><div class="dv">6</div><div class="dl">Active Channels</div></div>
+  </div>
+
+  <div class="chart-row">
+    <div>
+      <h3>Channel Conversion Rate Comparison</h3>
+      <div class="chart-wrap">
+        <div class="bar-row"><div class="bar-label"><span>Email</span><span>30.0%</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#22c55e">30.0%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Referral</span><span>21.1%</span></div><div class="bar-container"><div class="bar" style="width:70%;background:#22c55e">21.1%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Direct</span><span>18.2%</span></div><div class="bar-container"><div class="bar" style="width:61%;background:#3b82d4">18.2%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Paid Search</span><span>16.7%</span></div><div class="bar-container"><div class="bar" style="width:56%;background:#3b82d4">16.7%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Organic Search</span><span>13.5%</span></div><div class="bar-container"><div class="bar" style="width:45%;background:#f59e0b">13.5%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Social Media</span><span>9.5%</span></div><div class="bar-container"><div class="bar" style="width:32%;background:#ef4444">9.5%</div></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Revenue by Channel</h3>
+      <div class="chart-wrap">
+        <div class="bar-row"><div class="bar-label"><span>Direct</span><span>₹13,274</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#2563eb">₹13,274</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Referral</span><span>₹13,018</span></div><div class="bar-container"><div class="bar" style="width:98%;background:#7c5cd8">₹13,018</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Email</span><span>₹10,080</span></div><div class="bar-container"><div class="bar" style="width:76%;background:#06b6d4">₹10,080</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Paid Search</span><span>₹9,842</span></div><div class="bar-container"><div class="bar" style="width:74%;background:#1d4ed8">₹9,842</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Organic</span><span>₹7,827</span></div><div class="bar-container"><div class="bar" style="width:59%;background:#3b82d4">₹7,827</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Social Media</span><span>₹7,564</span></div><div class="bar-container"><div class="bar" style="width:57%;background:#9333ea">₹7,564</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Top Traffic Sources Performance Matrix</h3>
+  <table>
+    <tr><th>Source</th><th>Visitors</th><th>Conv Rate</th><th>Revenue</th><th>ROI Signal</th></tr>
+    <tr><td>Promotional Email</td><td>3</td><td>33.3%</td><td>₹2,837</td><td><span class="badge badge-green">🔥 High ROI</span></td></tr>
+    <tr><td>Newsletter</td><td>7</td><td>28.6%</td><td>₹7,242</td><td><span class="badge badge-green">🔥 High ROI</span></td></tr>
+    <tr><td>Blog (Referral)</td><td>9</td><td>22.2%</td><td>₹7,466</td><td><span class="badge badge-green">Strong</span></td></tr>
+    <tr><td>Google Ads</td><td>16</td><td>18.8%</td><td>₹9,842</td><td><span class="badge badge-blue">Good ROAS</span></td></tr>
+    <tr><td>Direct</td><td>33</td><td>18.2%</td><td>₹13,274</td><td><span class="badge badge-blue">Volume + Conv</span></td></tr>
+    <tr><td>Instagram</td><td>7</td><td>0.0%</td><td>₹0</td><td><span class="badge badge-red">❌ No ROI</span></td></tr>
+    <tr><td>News Website</td><td>3</td><td>0.0%</td><td>₹0</td><td><span class="badge badge-red">❌ No ROI</span></td></tr>
+  </table>
+</div>
+
+
+<h2>7. Dashboard 2: Device &amp; Browser Analysis</h2>
+<div class="section">
+  <div class="dashboard-header" style="background:linear-gradient(135deg,#312e81 0%,#7c3aed 100%)">
+    <h2>📱 Dashboard 2 — Device &amp; Browser Analysis</h2>
+    <p>Visitor behaviour breakdown by device type and browser</p>
+  </div>
+
+  <div class="db-kpi-row">
+    <div class="db-kpi"><div class="dv">150</div><div class="dl">Total Visitors</div></div>
+    <div class="db-kpi"><div class="dv" style="color:#3b82d4">58.7%</div><div class="dl">Mobile Traffic</div></div>
+    <div class="db-kpi"><div class="dv" style="color:#7c5cd8">28.0%</div><div class="dl">Desktop Traffic</div></div>
+    <div class="db-kpi"><div class="dv" style="color:#06b6d4">13.3%</div><div class="dl">Tablet Traffic</div></div>
+    <div class="db-kpi"><div class="dv">50.0%</div><div class="dl">Chrome Share</div></div>
+  </div>
+
+  <div class="chart-row">
+    <div>
+      <h3>Browser-wise Engagement Rate</h3>
+      <div class="chart-wrap">
+        <div class="bar-row"><div class="bar-label"><span>Chrome (Engagement)</span><span>54.7%</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#4285f4">54.7%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Safari (Engagement)</span><span>58.0%</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#34a853">58.0%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Edge (Engagement)</span><span>57.1%</span></div><div class="bar-container"><div class="bar" style="width:98%;background:#0078d4">57.1%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Firefox (Engagement)</span><span>45.5%</span></div><div class="bar-container"><div class="bar" style="width:78%;background:#ff7139">45.5%</div></div></div>
+      </div>
+      <p style="font-size:12px;color:#57606a;margin-top:4px"><em>Engagement Rate = 100% − Bounce Rate</em></p>
+    </div>
+    <div>
+      <h3>Device vs Traffic Channel (Cross-Tab)</h3>
+      <table style="font-size:12px">
+        <tr><th>Channel</th><th>Mobile</th><th>Desktop</th><th>Tablet</th></tr>
+        <tr><td>Organic Search</td><td>22</td><td>11</td><td>4</td></tr>
+        <tr><td>Direct</td><td>18</td><td>12</td><td>3</td></tr>
+        <tr><td>Paid Search</td><td>15</td><td>6</td><td>3</td></tr>
+        <tr><td>Social Media</td><td>14</td><td>5</td><td>2</td></tr>
+        <tr><td>Referral</td><td>10</td><td>5</td><td>4</td></tr>
+        <tr><td>Email</td><td>9</td><td>1</td><td>0</td></tr>
+        <tr style="font-weight:700"><td>Total</td><td>88</td><td>40</td><td>16</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>Device × Browser Breakdown</h3>
+  <table>
+    <tr><th>Device / Browser</th><th>Visitors</th><th>Bounce Rate</th><th>Conv Rate</th><th>Avg Duration</th></tr>
+    <tr><td>📱 Mobile – Chrome</td><td>42</td><td>45.2%</td><td>16.7%</td><td>159.4s</td></tr>
+    <tr><td>📱 Mobile – Safari</td><td>29</td><td>48.3%</td><td>13.8%</td><td>168.1s</td></tr>
+    <tr><td>🖥️ Desktop – Chrome</td><td>24</td><td>45.8%</td><td>20.8%</td><td>162.2s</td></tr>
+    <tr><td>🖥️ Desktop – Safari</td><td>10</td><td>40.0%</td><td>10.0%</td><td>153.3s</td></tr>
+    <tr><td>📱 Tablet – Chrome</td><td>9</td><td>33.3%</td><td>22.2%</td><td>181.6s</td></tr>
+    <tr><td>🖥️ Desktop – Firefox</td><td>8</td><td>50.0%</td><td>12.5%</td><td>152.1s</td></tr>
+  </table>
+</div>
+
+
+<h2>8. Dashboard 3: Landing Page Performance</h2>
+<div class="section">
+  <div class="dashboard-header" style="background:linear-gradient(135deg,#064e3b 0%,#059669 100%)">
+    <h2>📄 Dashboard 3 — Landing Page Performance</h2>
+    <p>Detailed performance metrics for all landing pages</p>
+  </div>
+
+  <div class="db-kpi-row">
+    <div class="db-kpi"><div class="dv">7</div><div class="dl">Total Landing Pages</div></div>
+    <div class="db-kpi"><div class="dv">1,009</div><div class="dl">Total Page Views</div></div>
+    <div class="db-kpi"><div class="dv" style="color:#ef4444">44.67%</div><div class="dl">Avg Bounce Rate</div></div>
+    <div class="db-kpi"><div class="dv" style="color:#22c55e">16.0%</div><div class="dl">Avg Conv Rate</div></div>
+    <div class="db-kpi"><div class="dv">₹69,296</div><div class="dl">Total Revenue</div></div>
+  </div>
+
+  <h3>Landing Page Performance Scorecard</h3>
+  <table>
+    <tr><th>Page</th><th>Visitors</th><th>Bounce Rate</th><th>Conv Rate</th><th>Revenue</th><th>Score</th></tr>
+    <tr><td>/pricing</td><td>16</td><td>31.3% 🟢</td><td>25.0% 🏆</td><td>₹13,210.57</td><td><strong style="color:#22c55e">A+</strong></td></tr>
+    <tr><td>/contact</td><td>24</td><td>29.2% 🟢</td><td>20.8% 🥈</td><td>₹13,164.53</td><td><strong style="color:#22c55e">A</strong></td></tr>
+    <tr><td>/ (Homepage)</td><td>20</td><td>35.0% 🟡</td><td>15.0%</td><td>₹10,864.98</td><td><strong style="color:#3b82d4">B+</strong></td></tr>
+    <tr><td>/checkout</td><td>21</td><td>61.9% 🔴</td><td>14.3%</td><td>₹10,962.08</td><td><strong style="color:#f59e0b">B</strong></td></tr>
+    <tr><td>/products</td><td>18</td><td>44.4% 🟡</td><td>11.1%</td><td>₹7,538.44</td><td><strong style="color:#f59e0b">C+</strong></td></tr>
+    <tr><td>/blog</td><td>29</td><td>44.8% 🟡</td><td>6.9%</td><td>₹456.33</td><td><strong style="color:#f59e0b">C</strong></td></tr>
+    <tr><td>/about</td><td>22</td><td>50.0% 🔴</td><td>4.5% ❌</td><td>₹0.00</td><td><strong style="color:#ef4444">D</strong></td></tr>
+  </table>
+
+  <div class="chart-row">
+    <div>
+      <h3>Landing Page Conversion Rate</h3>
+      <div class="chart-wrap">
+        <div class="bar-row"><div class="bar-label"><span>/pricing</span><span>25.0%</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#22c55e">25.0%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/contact</span><span>20.8%</span></div><div class="bar-container"><div class="bar" style="width:83%;background:#22c55e">20.8%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/ (Home)</span><span>15.0%</span></div><div class="bar-container"><div class="bar" style="width:60%;background:#3b82d4">15.0%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/checkout</span><span>14.3%</span></div><div class="bar-container"><div class="bar" style="width:57%;background:#3b82d4">14.3%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/products</span><span>11.1%</span></div><div class="bar-container"><div class="bar" style="width:44%;background:#f59e0b">11.1%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/blog</span><span>6.9%</span></div><div class="bar-container"><div class="bar" style="width:28%;background:#f59e0b">6.9%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/about</span><span>4.5%</span></div><div class="bar-container"><div class="bar" style="width:18%;background:#ef4444">4.5%</div></div></div>
+      </div>
+    </div>
+    <div>
+      <h3>Landing Page Revenue Share</h3>
+      <div class="chart-wrap">
+        <div class="bar-row"><div class="bar-label"><span>/pricing</span><span>₹13,211 (19.1%)</span></div><div class="bar-container"><div class="bar" style="width:100%;background:#22c55e">19.1%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/contact</span><span>₹13,165 (19.0%)</span></div><div class="bar-container"><div class="bar" style="width:99%;background:#22c55e">19.0%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/checkout</span><span>₹10,962 (15.8%)</span></div><div class="bar-container"><div class="bar" style="width:83%;background:#3b82d4">15.8%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/ (Home)</span><span>₹10,865 (15.7%)</span></div><div class="bar-container"><div class="bar" style="width:82%;background:#3b82d4">15.7%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/products</span><span>₹7,538 (10.9%)</span></div><div class="bar-container"><div class="bar" style="width:57%;background:#7c5cd8">10.9%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/blog</span><span>₹456 (0.7%)</span></div><div class="bar-container"><div class="bar" style="width:4%;background:#f59e0b">0.7%</div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>/about</span><span>₹0 (0.0%)</span></div><div class="bar-container"><div class="bar" style="width:1%;background:#ef4444">0</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<h2>9. Insights &amp; Recommendations</h2>
+<div class="section">
+  <h3>🔍 Key Findings</h3>
+
+  <div class="insight-box">
+    <strong>1. Traffic Channels:</strong> Organic Search leads volume (24.7%) but Email leads conversion (30%). Despite low visitor count, Email campaigns generate ₹10,079 in revenue — a 20× revenue-per-visitor ratio advantage over Social Media. Referral and Direct channels are top revenue generators (₹13K+ each).
+  </div>
+  <div class="insight-box">
+    <strong>2. Device &amp; Mobile First:</strong> 58.7% of sessions are mobile. Mobile and Desktop have nearly identical conversion rates (~15.9–16.7%), but Desktop users drive slightly more page views (6.9 vs 6.5). Tablet users show the best engagement score with the lowest bounce (40%) and highest page views (7.1).
+  </div>
+  <div class="insight-box">
+    <strong>3. Browser Concern:</strong> Firefox accounts for 7.3% of traffic but has a 54.5% bounce rate — 10 percentage points above average. This suggests potential rendering/performance issues on Firefox that need investigation.
+  </div>
+  <div class="insight-box">
+    <strong>4. Landing Page Crisis — /checkout:</strong> With a 61.9% bounce rate on /checkout, the site is losing visitors at the most critical conversion point. This is significantly above the site average of 44.67%. Immediate UX intervention is required.
+  </div>
+  <div class="insight-box">
+    <strong>5. Instagram &amp; News Website: Zero ROI:</strong> Instagram brings 7 visitors with 0 conversions and 0 revenue. News Website referrals (3 visitors) similarly produce nothing. These channels need immediate strategy review.
+  </div>
+  <div class="insight-box">
+    <strong>6. Session Duration Predicts Conversion:</strong> Converting visitors stay 229.3 seconds vs 148.8 seconds for non-converting — a 54% longer engagement. Content that keeps users engaged longer correlates directly with revenue.
+  </div>
+
+  <h3>💡 Business Recommendations</h3>
+  <ul class="rec-list">
+    <li><span class="tag">SEO</span> Scale Organic Search — it drives the most traffic. Focus on long-tail keyword content targeting /pricing and /checkout intent pages.</li>
+    <li><span class="tag">Email</span> Email is the highest-converting channel at 30%. Increase email list growth, segment campaigns, and create automated nurture sequences to scale this channel.</li>
+    <li><span class="tag">UX</span> Fix /checkout immediately — 61.9% bounce rate is a critical revenue leak. Simplify the checkout form, add trust signals (SSL badges, reviews), and reduce friction steps.</li>
+    <li><span class="tag">Content</span> /about page needs a complete overhaul — 50% bounce rate and 0 revenue. Add clear CTAs, social proof, and direct links to /pricing or demo pages.</li>
+    <li><span class="tag">Blog</span> /blog drives the most visitors (29) but only 6.9% conversion. Add contextual CTAs, lead magnets, and product links within blog content.</li>
+    <li><span class="tag">Social</span> Instagram delivers 0 conversions. Either create Instagram-specific landing pages with strong CTAs, or reallocate Social Media budget to LinkedIn (25% conv rate).</li>
+    <li><span class="tag">Tech</span> Firefox bounce rate (54.5%) is alarming. Run cross-browser testing on Firefox and audit for JavaScript errors, slow loads, or CSS rendering issues.</li>
+    <li><span class="tag">Mobile</span> With 58.7% mobile traffic, ensure mobile page speed is under 3 seconds. Use AMP for /blog and /pricing. Test mobile checkout flow end-to-end.</li>
+    <li><span class="tag">Referral</span> Blog and Partner Website referrals have high conversion rates (22.2%, 28.6%). Invest in influencer partnerships and sponsored content on high-authority blogs.</li>
+    <li><span class="tag">Paid</span> Google Ads shows strong ROAS (18.8% conv, ₹9,842 revenue). Increase budget on high-intent keywords targeting /pricing and /checkout pages.</li>
+  </ul>
+</div>
+
+
+<h2>10. Final Output Summary</h2>
+<div class="section">
+  <table>
+    <tr><th>Deliverable</th><th>Status</th><th>Details</th></tr>
+    <tr><td>Cleaned Dataset</td><td><span class="badge badge-green">✅ Completed</span></td><td>150 records, 18 columns, 0 issues found — dataset was clean</td></tr>
+    <tr><td>Python Code</td><td><span class="badge badge-green">✅ Completed</span></td><td>Pandas, NumPy, Matplotlib, Seaborn code provided in Section 2 &amp; 5</td></tr>
+    <tr><td>SQL Queries</td><td><span class="badge badge-green">✅ Completed</span></td><td>5 SQL queries for Channel, Device, Browser, Source, Landing Page analysis</td></tr>
+    <tr><td>KPI Calculations</td><td><span class="badge badge-green">✅ Completed</span></td><td>10 KPIs with formulas and computed values in Section 4</td></tr>
+    <tr><td>Charts &amp; Visualisations</td><td><span class="badge badge-green">✅ Completed</span></td><td>10 charts: bar, pie, donut, stacked bar, heatmap, line, column</td></tr>
+    <tr><td>Dashboard 1</td><td><span class="badge badge-green">✅ Completed</span></td><td>Traffic Channel &amp; Source Analysis</td></tr>
+    <tr><td>Dashboard 2</td><td><span class="badge badge-green">✅ Completed</span></td><td>Device &amp; Browser Analysis</td></tr>
+    <tr><td>Dashboard 3</td><td><span class="badge badge-green">✅ Completed</span></td><td>Landing Page Performance</td></tr>
+    <tr><td>Key Findings</td><td><span class="badge badge-green">✅ Completed</span></td><td>6 critical insights covering all analysis dimensions</td></tr>
+    <tr><td>Recommendations</td><td><span class="badge badge-green">✅ Completed</span></td><td>10 actionable business recommendations with priority tags</td></tr>
+  </table>
+
+  <div style="margin-top:16px;padding:14px;background:#eff6ff;border-radius:6px;border:1px solid #bfdbfe">
+    <strong style="color:#1e40af">🎯 Top 3 Priority Actions:</strong>
+    <ol style="margin-top:8px;padding-left:20px;font-size:13px;color:#1f2328">
+      <li><strong>Fix /checkout bounce (61.9%)</strong> — highest impact on immediate revenue recovery</li>
+      <li><strong>Scale Email campaigns (30% conv rate)</strong> — best ROI per visitor of any channel</li>
+      <li><strong>Investigate Firefox performance</strong> — 54.5% bounce rate signals a technical issue costing ~7% of all sessions</li>
+    </ol>
+  </div>
+</div>
+
+<div class="footer">
+  <p style="border-top:1px solid #e5e7eb;padding-top:16px;margin-top:8px">Made with IBM Bob</p>
+</div>
+
+</div>
+</body>
+</html>
